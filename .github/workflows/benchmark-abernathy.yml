@@ -1,0 +1,33 @@
+name: Benchmark adaptive certificates
+on:
+  push:
+    branches: [ci/benchmark-abernathy-depths]
+permissions:
+  contents: read
+jobs:
+  replay:
+    if: github.repository == 'ttabernacki/left-to-solve-biology'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: 952173a53e1fba944ef93d0b92852f226a624036
+      - name: Install elan and get the Mathlib cache
+        run: |
+          set -euo pipefail
+          retry() { for i in 1 2 3 4; do "$@" && return 0; echo "attempt $i failed: $*"; sleep $((i * 20)); done; return 1; }
+          if [ ! -x "$HOME/.elan/bin/lake" ]; then
+            retry curl -sSfL --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+            sh /tmp/elan-init.sh -y --default-toolchain none
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lean --version
+          retry lake exe cache get
+      - name: Build statement and time the original checker
+        run: |
+          set -euo pipefail
+          timeout 900 lake build 'Statements.«oncolytic-virotherapy-abernathy-conjecture»'
+          /usr/bin/time -v python3 -I tools/guard.py --timeout 1200 proofs/oncolytic-virotherapy-abernathy-conjecture.lean
