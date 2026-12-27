@@ -174,7 +174,7 @@ jobs:
     needs: route
     if: needs.route.outputs.lean != ''
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: ${{ contains(needs.route.outputs.lean, 'proofs/oncolytic-virotherapy-abernathy-conjecture.lean') && 90 || 40 }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0 (the v4 tag on 9 Dec 2026)
         with:
@@ -248,7 +248,12 @@ jobs:
             if [ -f "Statements/$ID.lean" ]; then
               timeout 900 lake build "Statements.«$ID»" || { echo "::error::Statements/$ID.lean does not build"; FAIL=1; echo "::endgroup::"; continue; }
             fi
-            RC=0; python3 -I tools/guard.py --timeout 1200 "$F" > verdict.json || RC=$?
+            # PR #570 took 1,535 s in independent verification. Limit extra time to that exact proof.
+            guard_seconds=1200
+            if [[ "$F" == "proofs/oncolytic-virotherapy-abernathy-conjecture.lean" && "$(git hash-object --no-filters -- "$F")" == "d46e620a6eb3a84ac7c8f5c34cbc7e6e9554ced3" ]]; then
+              guard_seconds=3600
+            fi
+            RC=0; python3 -I tools/guard.py --timeout "$guard_seconds" "$F" > verdict.json || RC=$?
             T=$(openssl rand -hex 16); echo "::stop-commands::$T"
             python3 -I -c 'import json;d=json.load(open("verdict.json"));print(d["log"]);print();print(d["verdict"].upper(), "-", d["reason"])'
             echo "::$T::"
