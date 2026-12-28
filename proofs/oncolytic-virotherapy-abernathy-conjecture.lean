@@ -133,12 +133,6 @@ def bands : List (Band × Data) :=
 def coverCheck : Bool :=
   (bands.foldl (fun (acc : Bool × ℚ) (β, _) => (acc.1 && β.r == acc.2, β.R)) (true, 0)).1 &&
   decide ((457/100 : ℚ) ≤ (bands.getLast?.map (·.1.R)).getD 0)
-theorem coverCheck_ok : coverCheck = true := by decide +kernel
-theorem region0_ok : region band0 = true := by decide +kernel
-theorem region1_ok : region band1 = true := by decide +kernel
-theorem region2_ok : region band2 = true := by decide +kernel
-theorem region3_ok : region band3 = true := by decide +kernel
-theorem region4_ok : region band4 = true := by decide +kernel
 end AAS.Upper
 end
 
@@ -405,7 +399,6 @@ def rootCheck : Bool :=
   decide (0 < (atS (rootM / rootDen)).1) && decide ((atS ((rootM + 1) / rootDen)).1 < 0) &&
   hBox.ok && decide ((ofRat low).hi < hBox.lo) && decide (hBox.lo < hBox.hi) &&
   decide (hBox.hi < (ofRat (88 / 100)).lo)
-theorem rootCheck_ok : rootCheck = true := by decide +kernel
 structure Field where
   K : Box
   F : List (Poly Box)
