@@ -1,4 +1,4 @@
-name: Benchmark adaptive certificates
+name: Benchmark kernel runtime fix
 on:
   push:
     branches: [ci/benchmark-abernathy-depths]
@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: 952173a53e1fba944ef93d0b92852f226a624036
+          ref: d2c51233298334eca36e5d275c51446a32896f02
       - name: Install elan and get the Mathlib cache
         run: |
           set -euo pipefail
