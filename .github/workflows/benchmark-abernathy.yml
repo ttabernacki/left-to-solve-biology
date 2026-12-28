@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: d2c51233298334eca36e5d275c51446a32896f02
+          ref: 1f054ec228c89fcb1fe2499a41da9b3e8252310c
       - name: Install elan and get the Mathlib cache
         run: |
           set -euo pipefail
